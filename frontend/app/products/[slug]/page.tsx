@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ScrollAnimation from '@/components/ScrollAnimation';
 import { DIVISIONS_DATA, DivisionData, getProductSlug } from '@/lib/divisionsData';
+import { autoLinkHtml } from '@/lib/formatHtml';
 
 export const revalidate = 60;
 
@@ -232,19 +233,8 @@ function formatCategoryDescription(desc: string | string[]): string {
     text = paragraphs.map((p) => `<p>${p.replace(/\n/g, '<br/>')}</p>`).join('');
   }
 
-  let formatted = text;
-
-  // Auto-link plain URLs if not already in <a>
-  formatted = formatted.replace(
-    /(?<!href=["'])(https?:\/\/[^\s<>"']+)/gi,
-    '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-  );
-  formatted = formatted.replace(
-    /(?<!href=["']|https?:\/\/)\b((?:[a-zA-Z0-9-]+\.)+(?:com|org|net|io|co|sa|gov|edu|info|ae|me))\b(\/[^\s<>"']*)?/gi,
-    '<a href="https://$1$2" target="_blank" rel="noopener noreferrer">$1$2</a>'
-  );
-
-  return formatted;
+  // Auto-link plain URLs if not already in <a> or inside an HTML tag attribute
+  return autoLinkHtml(text);
 }
 
 export default async function ProductDivisionInnerPage({

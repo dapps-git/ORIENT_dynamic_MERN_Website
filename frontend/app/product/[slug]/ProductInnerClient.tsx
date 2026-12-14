@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { ProductItem, DivisionData, ProductInnerSection } from '@/lib/divisionsData';
+import { autoLinkHtml } from '@/lib/formatHtml';
 
 interface Props {
   product: ProductItem;
@@ -13,14 +14,10 @@ function formatRichHtml(content: string): string {
   if (!content) return '';
   let formatted = content;
 
-  // Auto-link plain URLs like gravoz.com or https://... if not already inside an <a> tag
-  formatted = formatted.replace(
-    /(?<!href=["'])(https?:\/\/[^\s<>"']+)/gi,
-    '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline; font-weight: 500;">$1</a>'
-  );
-  formatted = formatted.replace(
-    /(?<!href=["']|https?:\/\/)\b((?:[a-zA-Z0-9-]+\.)+(?:com|org|net|io|co|sa|gov|edu|info|ae|me))\b(\/[^\s<>"']*)?/gi,
-    '<a href="https://$1$2" target="_blank" rel="noopener noreferrer" style="color: #2563eb; text-decoration: underline; font-weight: 500;">$1$2</a>'
+  // Auto-link plain URLs like gravoz.com or https://... if not already inside an <a> tag or HTML attribute
+  formatted = autoLinkHtml(
+    formatted,
+    'color: #2563eb; text-decoration: underline; font-weight: 500;'
   );
   formatted = formatted.replace(
     /<a\s+(?!style=)([^>]+)>/gi,

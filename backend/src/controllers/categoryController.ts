@@ -108,7 +108,7 @@ export const createCategory = async (req: Request, res: Response) => {
       metaDescription,
     } = req.body;
     const cleanSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    
+
     const existing = await Category.findOne({ slug: cleanSlug });
     if (existing) {
       return res.status(400).json({ success: false, message: 'Category with this slug already exists' });
@@ -146,7 +146,7 @@ export const updateCategory = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updateData = req.body;
-    
+
     if (updateData.name && !updateData.slug) {
       updateData.slug = updateData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     }
