@@ -377,35 +377,6 @@ export default async function FeaturedProductDetailPage({
 
             {/* Product Details */}
             <div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
-                <span
-                  style={{
-                    backgroundColor: '#eff6ff',
-                    color: '#1d4ed8',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    padding: '4px 12px',
-                    borderRadius: '999px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                  }}
-                >
-                  {product.categoryName || 'Featured Industrial Product'}
-                </span>
-                <span
-                  style={{
-                    backgroundColor: product.inStock !== false ? '#ecfdf5' : '#fef2f2',
-                    color: product.inStock !== false ? '#047857' : '#b91c1c',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                    padding: '4px 12px',
-                    borderRadius: '999px',
-                  }}
-                >
-                  {product.inStock !== false ? 'In Stock • Ready to Supply' : 'Made to Order'}
-                </span>
-              </div>
-
               <h1
                 className="fp-title"
                 style={{
@@ -474,45 +445,6 @@ export default async function FeaturedProductDetailPage({
                   </ul>
                 </div>
               )}
-
-              {/* CTA Buttons */}
-              <div className="fp-cta-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '24px' }}>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    backgroundColor: '#0b7a3d',
-                    color: '#ffffff',
-                    padding: '13px 26px',
-                    borderRadius: '8px',
-                    fontWeight: 700,
-                    fontSize: '0.92rem',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                >
-                  Request Quote on WhatsApp
-                </a>
-                <Link
-                  href="/contact"
-                  style={{
-                    backgroundColor: '#0f172a',
-                    color: '#ffffff',
-                    padding: '13px 26px',
-                    borderRadius: '8px',
-                    fontWeight: 700,
-                    fontSize: '0.92rem',
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                  }}
-                >
-                  Send Formal Inquiry
-                </Link>
-              </div>
             </div>
           </div>
 
