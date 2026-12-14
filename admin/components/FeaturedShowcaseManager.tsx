@@ -187,19 +187,63 @@ export default function FeaturedShowcaseManager({ apiBase, onToast, onCountChang
     onToast('SEO fields auto-generated!');
   };
 
+  const compressImageToDataUrl = (file: File, maxWidth = 1400, quality = 0.85): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.onload = (ev) => {
+        const result = ev.target?.result as string;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(result);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          try {
+            const webpData = canvas.toDataURL('image/webp', quality);
+            if (webpData.startsWith('data:image/webp')) {
+              resolve(webpData);
+              return;
+            }
+          } catch {
+            // Fall back to JPEG below
+          }
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve(result);
+        img.src = result;
+      };
+      reader.readAsDataURL(file);
+    });
+
   const handleImageUpload = async (file: File) => {
     setUploading(true);
     try {
-      const fd = new FormData();
-      fd.append('image', file);
+      const base64 = await compressImageToDataUrl(file);
       const token = typeof window !== 'undefined' ? localStorage.getItem('orient_admin_token') : null;
-      const headers: Record<string, string> = {};
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
       if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const res = await fetch(`${apiBase}/upload`, {
         method: 'POST',
         headers,
-        body: fd,
+        body: JSON.stringify({
+          image: base64,
+          name: file.name,
+          convertToWebp: true,
+        }),
       });
       const json = await res.json();
       const uploadedUrl = json.url || json.data?.url || json.imageUrl;
