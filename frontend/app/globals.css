@@ -1691,3 +1691,62 @@ textarea.form-control {
   color: #334155;
   font-style: italic;
 }
+
+/* ----- Mobile Layout & Floating Contact Adjustments ----- */
+@media (max-width: 768px) {
+  .floating-contact-bar {
+    display: none !important;
+  }
+
+  .fp-main {
+    padding: 88px 0 44px !important;
+  }
+
+  .fp-container {
+    padding: 0 14px !important;
+  }
+
+  .fp-main-card {
+    padding: 16px !important;
+    gap: 20px !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .fp-image-box {
+    padding: 12px !important;
+    min-height: 220px !important;
+  }
+
+  .fp-title {
+    font-size: 1.25rem !important;
+    line-height: 1.3 !important;
+  }
+
+  .fp-short-desc {
+    font-size: 0.88rem !important;
+    line-height: 1.6 !important;
+    margin-bottom: 16px !important;
+  }
+
+  .fp-cta-group a {
+    width: 100%;
+    justify-content: center;
+    padding: 11px 18px !important;
+    font-size: 0.86rem !important;
+  }
+
+  .fp-overview-card {
+    padding: 18px 16px !important;
+    margin-top: 18px !important;
+  }
+
+  .fp-overview-title {
+    font-size: 1.05rem !important;
+    margin-bottom: 10px !important;
+  }
+
+  .fp-overview-body {
+    font-size: 0.88rem !important;
+    line-height: 1.65 !important;
+  }
+}

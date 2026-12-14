@@ -3,6 +3,7 @@
 export default function FloatingContact() {
   return (
     <div
+      className="floating-contact-bar"
       style={{
         position: 'fixed',
         bottom: '22px',

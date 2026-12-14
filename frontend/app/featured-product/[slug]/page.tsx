@@ -279,8 +279,8 @@ export default async function FeaturedProductDetailPage({
 
       <Navbar />
 
-      <main style={{ backgroundColor: '#f8fafc', minHeight: '75vh', padding: '110px 0 70px' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px' }}>
+      <main className="fp-main" style={{ backgroundColor: '#f8fafc', minHeight: '75vh', padding: '110px 0 70px' }}>
+        <div className="fp-container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px' }}>
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
@@ -307,13 +307,14 @@ export default async function FeaturedProductDetailPage({
 
           {/* Main Product Card */}
           <div
+            className="fp-main-card"
             style={{
               backgroundColor: '#ffffff',
               border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '32px',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
               gap: '40px',
               alignItems: 'start',
               boxShadow: '0 6px 24px rgba(15, 23, 42, 0.05)',
@@ -322,11 +323,11 @@ export default async function FeaturedProductDetailPage({
             {/* Image Showcase */}
             <div>
               <div
+                className="fp-image-box"
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e2e8f0',
+                  backgroundColor: '#f8fafc',
                   borderRadius: '10px',
-                  padding: '24px',
+                  padding: '20px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -406,6 +407,7 @@ export default async function FeaturedProductDetailPage({
               </div>
 
               <h1
+                className="fp-title"
                 style={{
                   fontSize: 'clamp(1.5rem, 2.6vw, 2.1rem)',
                   fontWeight: 800,
@@ -436,6 +438,7 @@ export default async function FeaturedProductDetailPage({
 
               {product.shortDescription && (
                 <p
+                  className="fp-short-desc"
                   style={{
                     fontSize: '1rem',
                     color: '#334155',
@@ -473,7 +476,7 @@ export default async function FeaturedProductDetailPage({
               )}
 
               {/* CTA Buttons */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '24px' }}>
+              <div className="fp-cta-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '24px' }}>
                 <a
                   href={whatsappHref}
                   target="_blank"
@@ -516,6 +519,7 @@ export default async function FeaturedProductDetailPage({
           {/* Full Description */}
           {product.fullDescription && (
             <section
+              className="fp-overview-card"
               style={{
                 backgroundColor: '#ffffff',
                 border: '1px solid #e2e8f0',
@@ -525,6 +529,7 @@ export default async function FeaturedProductDetailPage({
               }}
             >
               <h2
+                className="fp-overview-title"
                 style={{
                   fontSize: '1.25rem',
                   fontWeight: 800,
@@ -536,6 +541,7 @@ export default async function FeaturedProductDetailPage({
                 Product Overview &amp; Technical Details
               </h2>
               <div
+                className="fp-overview-body"
                 style={{
                   color: '#334155',
                   lineHeight: 1.8,
