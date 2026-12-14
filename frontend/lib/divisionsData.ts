@@ -57,6 +57,8 @@ export interface DivisionData {
   subcategories?: SubcategoryItem[];
   subcategoriesTitle?: string;
   pills?: string[];
+  seoTitle?: string;
+  metaDescription?: string;
   products: ProductItem[];
 }
 

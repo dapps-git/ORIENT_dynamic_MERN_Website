@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import FeaturedShowcaseManager from '../components/FeaturedShowcaseManager';
 
 // Interfaces
 interface Inquiry {
@@ -37,6 +38,8 @@ interface Product {
   whatsappMessage?: string;
   inStock: boolean;
   featured: boolean;
+  isShowcaseProduct?: boolean;
+  showcaseOrder?: number;
   // SEO fields
   sku?: string;
   brand?: string;
@@ -64,6 +67,8 @@ interface Division {
   applicationsTitle?: string;
   applications?: string[];
   pills?: string[];
+  seoTitle?: string;
+  metaDescription?: string;
   productCount?: number;
 }
 
@@ -965,7 +970,8 @@ export const MECHANICAL_13_STATIC_IMAGES = [
 
 export default function AdminApp() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'inquiries' | 'mechanical' | 'products' | 'divisions' | 'categories' | 'blogs' | 'brands' | 'settings'>('mechanical');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'inquiries' | 'mechanical' | 'products' | 'featured-showcase' | 'divisions' | 'categories' | 'blogs' | 'brands' | 'settings'>('mechanical');
+  const [featuredShowcaseCount, setFeaturedShowcaseCount] = useState<number>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
   // Login form state
@@ -1147,6 +1153,8 @@ export default function AdminApp() {
     whatsappMessage: '',
     inStock: true,
     featured: false,
+    isShowcaseProduct: false,
+    showcaseOrder: 0,
     // Google SEO & Rich Results Optimization fields
     sku: '',
     brand: 'Orient Energy',
@@ -1525,6 +1533,8 @@ export default function AdminApp() {
     applicationsTitle: 'Applications',
     applicationsText: '',
     pillsText: '',
+    seoTitle: '',
+    metaDescription: '',
   });
 
   // Settings form state
@@ -1773,6 +1783,16 @@ export default function AdminApp() {
         setIsProductsLoading(false);
       });
 
+    // Fetch Featured Showcase count
+    fetch(`${API_BASE}/featured-products?all=true`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) {
+          setFeaturedShowcaseCount(data.data.length);
+        }
+      })
+      .catch(() => {});
+
     // 2. Fetch Products
     fetch(`${API_BASE}/products?limit=200`)
       .then((res) => res.json())
@@ -1815,6 +1835,8 @@ export default function AdminApp() {
               whatsappMessage: p.whatsappMessage || '',
               inStock: p.inStock !== false,
               featured: Boolean(p.isFeatured),
+              isShowcaseProduct: Boolean(p.isShowcaseProduct),
+              showcaseOrder: typeof p.showcaseOrder === 'number' ? p.showcaseOrder : 0,
               sku: p.sku || '',
               brand: p.brand || 'Orient Energy',
               seoTitle: p.seoTitle || '',
@@ -1881,6 +1903,8 @@ export default function AdminApp() {
             applicationsTitle: cat.applicationsTitle || 'Applications',
             applications: cat.applications || [],
             pills: cat.pills || [],
+            seoTitle: cat.seoTitle || '',
+            metaDescription: cat.metaDescription || '',
             productCount: cat.productCount || 0,
           }));
 
@@ -2121,6 +2145,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       whatsappMessage: '',
       inStock: true,
       featured: false,
+      isShowcaseProduct: false,
+      showcaseOrder: 0,
       sku: '',
       brand: 'Orient Energy',
       seoTitle: '',
@@ -2168,6 +2194,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       whatsappMessage: p.whatsappMessage || '',
       inStock: p.inStock,
       featured: p.featured,
+      isShowcaseProduct: Boolean(p.isShowcaseProduct),
+      showcaseOrder: typeof p.showcaseOrder === 'number' ? p.showcaseOrder : 0,
       sku: p.sku || '',
       brand: p.brand || 'Orient Energy',
       seoTitle: p.seoTitle || '',
@@ -2179,6 +2207,76 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       canonicalUrl: p.canonicalUrl || '',
     });
     setShowProductModal(true);
+  };
+
+  const openAddShowcaseProductModal = () => {
+    setEditingProduct(null);
+    const matchedDiv = divisions[0];
+    const nextOrder = products.filter((p) => p.isShowcaseProduct).length + 1;
+    setProductForm({
+      title: '',
+      slug: '',
+      division: matchedDiv ? matchedDiv.name : 'Pipe Fittings and Flanges',
+      divisionSlug: matchedDiv ? matchedDiv.slug : 'mechanical-division',
+      category: matchedDiv ? matchedDiv.name : 'Valves & Fittings',
+      image: '/categories/all-fittings.jpeg',
+      images: [],
+      imagesText: '',
+      innerSections: [],
+      newInnerImgUrl: '',
+      shortDescription: '',
+      fullDescription: '',
+      featuresText: '',
+      whatsappMessage: '',
+      inStock: true,
+      featured: true,
+      isShowcaseProduct: true,
+      showcaseOrder: nextOrder,
+      sku: '',
+      brand: 'Orient Energy',
+      seoTitle: '',
+      metaDescription: '',
+      focusKeyword: '',
+      secondaryKeywords: '',
+      imageAlt: '',
+      imageTitle: '',
+      canonicalUrl: '',
+    });
+    setShowProductModal(true);
+  };
+
+  const handleToggleShowcaseProduct = async (product: Product, nextState: boolean) => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('orient_admin_token') : null;
+    const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
+
+    const nextOrder = nextState
+      ? product.showcaseOrder || products.filter((p) => p.isShowcaseProduct).length + 1
+      : 0;
+
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === product.id || item.slug === product.slug
+          ? { ...item, isShowcaseProduct: nextState, showcaseOrder: nextOrder, featured: nextState ? true : item.featured }
+          : item
+      )
+    );
+
+    try {
+      const targetId = product.id || product.slug;
+      await fetch(`${API_BASE}/products/${targetId}`, {
+        method: 'PUT',
+        headers: reqHeaders,
+        body: JSON.stringify({
+          isShowcaseProduct: nextState,
+          showcaseOrder: nextOrder,
+          ...(nextState ? { isFeatured: true } : {}),
+        }),
+      });
+      showToast(nextState ? `"${product.title}" added to Featured Showcase!` : `"${product.title}" removed from Featured Showcase`);
+    } catch {
+      showToast('Updated locally (API sync pending)');
+    }
   };
 
   const handleAddInnerImage = (url: string) => {
@@ -2404,7 +2502,9 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
         productForm.whatsappMessage ||
         `Hello Orient Energy Trading Co., I would like to order or request a quote for: ${productForm.title}.`,
       inStock: productForm.inStock,
-      isFeatured: productForm.featured,
+      isFeatured: productForm.featured || productForm.isShowcaseProduct,
+      isShowcaseProduct: Boolean(productForm.isShowcaseProduct),
+      showcaseOrder: Number(productForm.showcaseOrder) || 0,
       // SEO & Rich Results Optimization fields
       sku: productForm.sku.trim() || `OETC-${cleanSlug.toUpperCase().slice(0, 10)}`,
       brand: productForm.brand.trim() || 'Orient Energy',
@@ -2895,6 +2995,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       applicationsTitle: div.applicationsTitle || 'Applications',
       applicationsText: div.applications ? div.applications.join('\n') : '',
       pillsText: div.pills ? div.pills.join(', ') : '',
+      seoTitle: div.seoTitle || '',
+      metaDescription: div.metaDescription || '',
     });
     setCategoryEditorTab('visual');
     setDivisionModalTab('general');
@@ -2926,6 +3028,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       applicationsTitle: 'Applications',
       applicationsText: '',
       pillsText: '',
+      seoTitle: '',
+      metaDescription: '',
     });
     setCategoryEditorTab('visual');
     setDivisionModalTab('general');
@@ -3029,6 +3133,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
       applicationsTitle: divisionForm.applicationsTitle,
       applications,
       pills,
+      seoTitle: divisionForm.seoTitle.trim(),
+      metaDescription: divisionForm.metaDescription.trim(),
     };
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('orient_admin_token') : null;
@@ -3100,6 +3206,8 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
             productRange: created.productRange || payload.productRange,
             applications: created.applications || payload.applications,
             pills: created.pills || payload.pills,
+            seoTitle: created.seoTitle || payload.seoTitle,
+            metaDescription: created.metaDescription || payload.metaDescription,
             productCount: 0,
           };
           setDivisions((prev) => {
@@ -3457,6 +3565,25 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
             >
               <span>Products Catalog</span>
               <span className="badge-count">{products.length}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`nav-item ${activeTab === 'featured-showcase' ? 'active' : ''}`}
+              onClick={() => {
+                setActiveTab('featured-showcase');
+                setMobileMenuOpen(false);
+              }}
+              style={{
+                background: activeTab === 'featured-showcase' ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(5, 150, 105, 0.18))' : undefined,
+                borderLeft: activeTab === 'featured-showcase' ? '3px solid #10b981' : undefined,
+                fontWeight: activeTab === 'featured-showcase' ? 700 : undefined,
+              }}
+            >
+              <span>Featured Showcase</span>
+              <span className="badge-count" style={{ background: '#10b981', color: '#fff' }}>
+                {featuredShowcaseCount}
+              </span>
             </button>
 
             <button
@@ -4037,6 +4164,14 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
           )}
 
           {/* TAB 4: CATEGORIES MANAGEMENT */}
+          {activeTab === 'featured-showcase' && (
+            <FeaturedShowcaseManager
+              apiBase={API_BASE}
+              onToast={showToast}
+              onCountChange={setFeaturedShowcaseCount}
+            />
+          )}
+
           {(activeTab === 'divisions' || activeTab === 'categories') && (
             <div className="divisions-view">
               <div className="page-heading flex-between" style={{ alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
@@ -5979,6 +6114,140 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
                       onChange={(e) => setDivisionForm({ ...divisionForm, headline: e.target.value })}
                       className="input-field"
                     />
+                  </div>
+
+                  {/* Category SEO Title & Meta Description */}
+                  <div
+                    style={{
+                      background: '#f8fafc',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '10px',
+                      padding: '16px',
+                      marginBottom: '18px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
+                      <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🔍 Category SEO Title &amp; Meta Description</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const catName = divisionForm.name.trim() || 'Industrial Equipment';
+                          const autoTitle = `${catName} Supplier & Stockist Saudi Arabia | Orient Energy`;
+                          const plainDesc = (divisionForm.descriptionText || '')
+                            .replace(/<[^>]+>/g, ' ')
+                            .replace(/\s+/g, ' ')
+                            .trim();
+                          const autoDesc = plainDesc
+                            ? plainDesc.slice(0, 155)
+                            : `Certified ${catName.toLowerCase()} supplied across Saudi Arabia by Orient Energy Trading Company. Request fast industrial quotes.`;
+                          setDivisionForm((prev) => ({
+                            ...prev,
+                            seoTitle: prev.seoTitle || autoTitle.slice(0, 60),
+                            metaDescription: prev.metaDescription || autoDesc.slice(0, 160),
+                          }));
+                        }}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          background: '#eff6ff',
+                          color: '#2563eb',
+                          border: '1px solid #bfdbfe',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ⚡ Auto-Generate SEO
+                      </button>
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <label style={{ margin: 0, fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+                          SEO Title (Google Search Result Title)
+                        </label>
+                        <span
+                          style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            color:
+                              divisionForm.seoTitle.length >= 50 && divisionForm.seoTitle.length <= 60
+                                ? '#10b981'
+                                : divisionForm.seoTitle.length > 60
+                                  ? '#ef4444'
+                                  : '#64748b',
+                          }}
+                        >
+                          {divisionForm.seoTitle.length}/60 chars (Optimal: 50-60)
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g. Pipe Fittings & Flanges Supplier Saudi Arabia | Orient Energy"
+                        value={divisionForm.seoTitle}
+                        onChange={(e) => setDivisionForm({ ...divisionForm, seoTitle: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+
+                    <div className="form-group" style={{ marginBottom: '12px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <label style={{ margin: 0, fontSize: '0.84rem', fontWeight: 600, color: '#334155' }}>
+                          SEO Meta Description
+                        </label>
+                        <span
+                          style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 600,
+                            color:
+                              divisionForm.metaDescription.length >= 120 && divisionForm.metaDescription.length <= 160
+                                ? '#10b981'
+                                : divisionForm.metaDescription.length > 160
+                                  ? '#ef4444'
+                                  : '#64748b',
+                          }}
+                        >
+                          {divisionForm.metaDescription.length}/160 chars (Optimal: 120-160)
+                        </span>
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="e.g. Procure certified industrial valves, pipes, and flanges in Saudi Arabia from Orient Energy Trading Company..."
+                        value={divisionForm.metaDescription}
+                        onChange={(e) => setDivisionForm({ ...divisionForm, metaDescription: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+
+                    <div
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '8px',
+                        padding: '10px 12px',
+                      }}
+                    >
+                      <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' }}>
+                        Google Search Preview
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#202124' }}>
+                        https://orientenergyco.com/products/{divisionForm.slug || 'category-slug'}
+                      </div>
+                      <div style={{ fontSize: '15px', color: '#1a0dab', fontWeight: 500, margin: '2px 0' }}>
+                        {divisionForm.seoTitle ||
+                          (divisionForm.headline
+                            ? `${divisionForm.headline} — Orient Energy Trading Company`
+                            : divisionForm.name
+                              ? `${divisionForm.name} — Orient Energy Trading Company`
+                              : 'Category SEO Title — Orient Energy Trading Company')}
+                      </div>
+                      <div style={{ fontSize: '12.5px', color: '#4d5156', lineHeight: 1.45 }}>
+                        {divisionForm.metaDescription ||
+                          'Procure certified industrial equipment and engineering supplies across Saudi Arabia from Orient Energy Trading Company.'}
+                      </div>
+                    </div>
                   </div>
 
                   <div className="form-group" style={{ marginBottom: '18px' }}>

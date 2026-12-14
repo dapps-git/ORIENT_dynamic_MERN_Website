@@ -22,6 +22,8 @@ export interface ICategory extends Document {
   pills?: string[];
   featured: boolean;
   order: number;
+  seoTitle?: string;
+  metaDescription?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,6 +51,8 @@ const CategorySchema: Schema = new Schema(
     pills: [{ type: String }],
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
+    seoTitle: { type: String, default: '' },
+    metaDescription: { type: String, default: '' },
   },
   { timestamps: true }
 );

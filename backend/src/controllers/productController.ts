@@ -4,7 +4,7 @@ import { Category } from '../models/Category';
 
 export const getProducts = async (req: Request, res: Response) => {
   try {
-    const { category, search, featured, inStock, limit, page } = req.query;
+    const { category, search, featured, showcase, inStock, limit, page } = req.query;
     const query: any = {};
 
     if (category) {
@@ -30,6 +30,10 @@ export const getProducts = async (req: Request, res: Response) => {
       query.isFeatured = featured === 'true';
     }
 
+    if (showcase !== undefined) {
+      query.isShowcaseProduct = showcase === 'true';
+    }
+
     if (inStock !== undefined) {
       query.inStock = inStock === 'true';
     }
@@ -39,9 +43,11 @@ export const getProducts = async (req: Request, res: Response) => {
     const skip = (pageNum - 1) * pageSize;
 
     const total = await Product.countDocuments(query);
+    const sortOrder: Record<string, 1 | -1> =
+      showcase === 'true' ? { showcaseOrder: 1, createdAt: -1 } : { isFeatured: -1, createdAt: -1 };
     const products = await Product.find(query)
       .populate('category', 'name slug')
-      .sort({ isFeatured: -1, createdAt: -1 })
+      .sort(sortOrder)
       .skip(skip)
       .limit(pageSize);
 
@@ -145,7 +151,9 @@ export const createProduct = async (req: Request, res: Response) => {
       images: imageList,
       innerSections: req.body.innerSections || [],
       whatsappMessage: whatsappMessage || `Hello Orient Energy, I am interested in inquiring about ${title}.`,
-      isFeatured: Boolean(isFeatured),
+      isFeatured: Boolean(isFeatured) || Boolean(req.body.isShowcaseProduct),
+      isShowcaseProduct: Boolean(req.body.isShowcaseProduct),
+      showcaseOrder: Number(req.body.showcaseOrder) || 0,
       inStock: inStock !== undefined ? Boolean(inStock) : true,
       catalogueUrl: catalogueUrl || '',
       // SEO & Search Engine Optimization

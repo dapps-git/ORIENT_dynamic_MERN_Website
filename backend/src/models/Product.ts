@@ -27,6 +27,8 @@ export interface IProduct extends Document {
   innerSections?: IInnerSection[];
   whatsappMessage?: string;
   isFeatured: boolean;
+  isShowcaseProduct?: boolean;
+  showcaseOrder?: number;
   inStock: boolean;
   catalogueUrl?: string;
   // SEO & Google Rich Results Optimization
@@ -70,6 +72,8 @@ const ProductSchema: Schema = new Schema(
     ],
     whatsappMessage: { type: String, default: '' },
     isFeatured: { type: Boolean, default: false },
+    isShowcaseProduct: { type: Boolean, default: false },
+    showcaseOrder: { type: Number, default: 0 },
     inStock: { type: Boolean, default: true },
     catalogueUrl: { type: String, default: '' },
     // SEO & Google Rich Results Optimization

@@ -13,10 +13,12 @@ import adminRoutes from './routes/adminRoutes';
 import blogRoutes from './routes/blogRoutes';
 import uploadRoutes from './routes/uploadRoutes';
 import brandRoutes from './routes/brandRoutes';
+import featuredProductRoutes from './routes/featuredProductRoutes';
 import bcrypt from 'bcryptjs';
 import { AdminUser } from './models/AdminUser';
 import { Category } from './models/Category';
 import { Product } from './models/Product';
+import { FeaturedProduct } from './models/FeaturedProduct';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,7 +28,7 @@ app.use((req, _res, next) => {
   if (req.url === '/' || req.url === '/orient' || req.url === '/orient/') {
     req.url = '/';
   } else {
-    const match = req.url.match(/(\/(?:api|health|admin|categories|products|services|inquiries|blogs|upload|brands)(?:[\/?].*)?)$/i);
+    const match = req.url.match(/(\/(?:api|health|admin|categories|products|featured-products|services|inquiries|blogs|upload|brands)(?:[\/?].*)?)$/i);
     if (match) {
       req.url = match[1];
     }
@@ -119,6 +121,9 @@ app.use('/upload', uploadRoutes);
 
 app.use('/api/brands', brandRoutes);
 app.use('/brands', brandRoutes);
+
+app.use('/api/featured-products', featuredProductRoutes);
+app.use('/featured-products', featuredProductRoutes);
 
 // 404
 app.use((req, res) => {
@@ -385,6 +390,213 @@ const ensureDefaultCategoriesAndProducts = async () => {
   }
 };
 
+const ensureDefaultFeaturedProducts = async () => {
+  try {
+    const existingCount = await FeaturedProduct.countDocuments();
+    if (existingCount > 0) return;
+
+    const defaults = [
+      {
+        title: 'Ringers Heavy Duty Impact Safety Gloves',
+        slug: 'ringers-heavy-duty-impact-safety-gloves',
+        sku: 'OETC-FP-RINGERS',
+        categoryName: 'PPE & Safety Equipment',
+        image: '/products/ringers-impact-gloves.jpg',
+        images: ['/products/ringers-impact-gloves.jpg'],
+        shortDescription: 'Heavy-duty impact and cut-resistant industrial safety gloves engineered for oil & gas, drilling rigs, and mechanical maintenance.',
+        fullDescription: 'Ringers Heavy Duty Impact Safety Gloves deliver superior TPR (Thermoplastic Rubber) impact protection across knuckles, fingers, and thumb pinch zones. Designed for harsh Saudi Arabian oilfield, petrochemical, and offshore marine operations with high-visibility coloring and oil-resistant palm grip.',
+        features: [
+          'ANSI/ISEA 138 Level 2 Impact Protection on Knuckles & Fingers',
+          'High-Visibility Yellow & Black Design for Rig Safety',
+          'Oil & Fluid Resistant Synthetic Leather Palm',
+          'Reinforced Thumb Crotch & Extended Neoprene Cuff',
+        ],
+        order: 1,
+        seoTitle: 'Ringers Heavy Duty Impact Safety Gloves | PPE Supplier Saudi Arabia — Orient Energy',
+        metaDescription: 'Buy Ringers Heavy Duty Impact Safety Gloves in Saudi Arabia from Orient Energy Trading Company. ANSI-rated oilfield impact protection for drilling & industrial teams.',
+        focusKeyword: 'Ringers Heavy Duty Impact Safety Gloves Saudi Arabia',
+        secondaryKeywords: ['impact safety gloves', 'oilfield PPE Saudi Arabia', 'Ringers gloves Dammam', 'Orient Energy PPE'],
+        imageAlt: 'Ringers Heavy Duty Impact Safety Gloves — Orient Energy Trading Company',
+        imageTitle: 'Ringers Heavy Duty Impact Safety Gloves',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/ringers-heavy-duty-impact-safety-gloves',
+      },
+      {
+        title: 'DuPont Tyvek Protective Chemical Coveralls',
+        slug: 'dupont-tyvek-protective-chemical-coveralls',
+        sku: 'OETC-FP-TYVEK',
+        categoryName: 'PPE & Safety Equipment',
+        image: '/products/tyvek-protective-coverall.jpg',
+        images: ['/products/tyvek-protective-coverall.jpg'],
+        shortDescription: 'Lightweight, breathable DuPont Tyvek chemical and particulate barrier coveralls for refinery, painting, and hazardous maintenance.',
+        fullDescription: 'DuPont Tyvek Protective Chemical Coveralls provide an inherent barrier against hazardous fine particles, liquid chemical splashes, and industrial aerosols. Ideal for petrochemical turnarounds, tank cleaning, and industrial coating operations across Saudi Arabia.',
+        features: [
+          'Type 5 & Type 6 Certified Chemical & Particulate Barrier',
+          'Breathable Flash-Spun High-Density Polyethylene Fabric',
+          'Elasticated Hood, Wrists, Waist & Ankles for Secure Seal',
+          'Low-Linting & Antistatic Treated Surface (EN 1149-5)',
+        ],
+        order: 2,
+        seoTitle: 'DuPont Tyvek Protective Chemical Coveralls | Industrial PPE Saudi Arabia — Orient Energy',
+        metaDescription: 'Procure genuine DuPont Tyvek Protective Chemical Coveralls from Orient Energy in Saudi Arabia. Type 5/6 certified coveralls for oil & gas and industrial maintenance.',
+        focusKeyword: 'DuPont Tyvek Protective Chemical Coveralls Saudi Arabia',
+        secondaryKeywords: ['Tyvek coveralls', 'chemical protective suit', 'industrial PPE supplier Al Khobar'],
+        imageAlt: 'DuPont Tyvek Protective Chemical Coveralls — Orient Energy',
+        imageTitle: 'DuPont Tyvek Protective Chemical Coveralls',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/dupont-tyvek-protective-chemical-coveralls',
+      },
+      {
+        title: 'Aluminium Camlock Type E',
+        slug: 'aluminium-camlock-type-e',
+        sku: 'OETC-FP-CAMLOCK-E',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/camlock-type-e.png',
+        images: ['/uploads/camlock-type-e.png'],
+        shortDescription: 'Precision die-cast aluminium Type E camlock quick coupling (male adapter x hose shank) for industrial fluid transfer.',
+        fullDescription: 'Aluminium Camlock Type E couplings feature a male cam-and-groove adapter on one end and a serrated hose barb shank on the other. Engineered per A-A-59326 (MIL-C-27487) for fast, leak-free hose connections in fuel, water, chemical, and oilfield transfer lines.',
+        features: [
+          'Gravity-Cast & CNC-Machined Aluminium Alloy Body',
+          'Male Adapter x Serrated Hose Shank Configuration',
+          'Interchangeable per A-A-59326 / MIL-C-27487 Standards',
+          'Available Sizes: 1/2" to 6" Industrial Bore',
+        ],
+        order: 3,
+        seoTitle: 'Aluminium Camlock Type E Coupling | Pipe Fittings Saudi Arabia — Orient Energy',
+        metaDescription: 'Supply of Aluminium Camlock Type E male adapter x hose shank couplings in Saudi Arabia by Orient Energy. Certified quick-disconnect couplings for industrial hoses.',
+        focusKeyword: 'Aluminium Camlock Type E Saudi Arabia',
+        secondaryKeywords: ['camlock coupling type E', 'hose shank adapter', 'aluminium camlock Saudi Arabia'],
+        imageAlt: 'Aluminium Camlock Type E Coupling — Orient Energy',
+        imageTitle: 'Aluminium Camlock Type E',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/aluminium-camlock-type-e',
+      },
+      {
+        title: 'Aluminium Camlock Type D',
+        slug: 'aluminium-camlock-type-d',
+        sku: 'OETC-FP-CAMLOCK-D',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/camlock-type-d.png',
+        images: ['/uploads/camlock-type-d.png'],
+        shortDescription: 'Heavy-duty aluminium Type D camlock coupling (female coupler x female NPT/BSP thread) with stainless steel cam arms.',
+        fullDescription: 'Aluminium Camlock Type D features a female quick-disconnect coupler with dual locking cam levers and a female threaded port. Built for reliable, tool-free connection to male pipes, manifolds, and pump outlets in industrial fluid handling.',
+        features: [
+          'Female Coupler x Female NPT/BSP Threaded Port',
+          'Corrosion-Resistant Stainless Steel Cam Arms & Safety Pins',
+          'Buna-N (NBR) Oil-Resistant Gasket Standard',
+          'Working Pressure up to 250 PSI (Size Dependent)',
+        ],
+        order: 4,
+        seoTitle: 'Aluminium Camlock Type D Coupler | Industrial Fittings Saudi Arabia — Orient Energy',
+        metaDescription: 'Order Aluminium Camlock Type D female coupler x female thread fittings from Orient Energy Trading Company in Saudi Arabia.',
+        focusKeyword: 'Aluminium Camlock Type D Saudi Arabia',
+        secondaryKeywords: ['camlock type D', 'female camlock coupler', 'pipe fittings Dammam'],
+        imageAlt: 'Aluminium Camlock Type D Coupling — Orient Energy',
+        imageTitle: 'Aluminium Camlock Type D',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/aluminium-camlock-type-d',
+      },
+      {
+        title: 'Aluminium Camlock Type B',
+        slug: 'aluminium-camlock-type-b',
+        sku: 'OETC-FP-CAMLOCK-B',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/camlock-type-b.png',
+        images: ['/uploads/camlock-type-b.png'],
+        shortDescription: 'Aluminium Type B camlock coupling (female coupler x male NPT/BSP thread) for quick manifold and tank connections.',
+        fullDescription: 'Aluminium Camlock Type B combines a female cam-and-groove coupler with a male threaded end, allowing direct installation onto female-threaded valves, tanks, and pump ports for rapid hose hookup.',
+        features: [
+          'Female Coupler x Male NPT/BSP Threaded End',
+          'Lightweight High-Strength Aluminium Alloy Construction',
+          'Positive Locking Cam Arms with Pull Rings',
+          'Compliant with A-A-59326 Interchangeability Standards',
+        ],
+        order: 5,
+        seoTitle: 'Aluminium Camlock Type B Coupler | Quick Couplings Saudi Arabia — Orient Energy',
+        metaDescription: 'Buy Aluminium Camlock Type B female coupler x male thread couplings from Orient Energy in Saudi Arabia for oilfield and industrial fluid systems.',
+        focusKeyword: 'Aluminium Camlock Type B Saudi Arabia',
+        secondaryKeywords: ['camlock type B', 'cam and groove coupler', 'industrial hose couplings'],
+        imageAlt: 'Aluminium Camlock Type B Coupling — Orient Energy',
+        imageTitle: 'Aluminium Camlock Type B',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/aluminium-camlock-type-b',
+      },
+      {
+        title: 'Aluminium Camlock Type A',
+        slug: 'aluminium-camlock-type-a',
+        sku: 'OETC-FP-CAMLOCK-A',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/camlock-type-a.png',
+        images: ['/uploads/camlock-type-a.png'],
+        shortDescription: 'Aluminium Type A camlock adapter (male adapter x female NPT/BSP thread) for industrial piping and hose assemblies.',
+        fullDescription: 'Aluminium Camlock Type A features a precision-machined male adapter groove paired with a female threaded port. Widely used on tank outlets, process manifolds, and loading arms across Saudi industrial sites.',
+        features: [
+          'Male Camlock Adapter x Female NPT/BSP Thread',
+          'Precision Machined Groove for Leak-Free Sealing',
+          'High Resistance to Corrosion & Mechanical Wear',
+          'Available in 1/2" through 6" Nominal Sizes',
+        ],
+        order: 6,
+        seoTitle: 'Aluminium Camlock Type A Adapter | Pipe Fittings Saudi Arabia — Orient Energy',
+        metaDescription: 'Procure Aluminium Camlock Type A male adapter x female thread fittings from Orient Energy Trading Company across Saudi Arabia.',
+        focusKeyword: 'Aluminium Camlock Type A Saudi Arabia',
+        secondaryKeywords: ['camlock type A', 'male camlock adapter', 'industrial pipe fittings'],
+        imageAlt: 'Aluminium Camlock Type A Coupling — Orient Energy',
+        imageTitle: 'Aluminium Camlock Type A',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/aluminium-camlock-type-a',
+      },
+      {
+        title: 'Aluminum Camlock Couplings',
+        slug: 'aluminum-camlock-couplings',
+        sku: 'OETC-FP-CAMLOCK-SET',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/aluminumcamlock.webp',
+        images: ['/uploads/aluminumcamlock.webp'],
+        shortDescription: 'Complete range of Aluminum Camlock Couplings (Types A, B, C, D, E, F, DC, DP) for industrial hose and pipeline transfer.',
+        fullDescription: 'Orient Energy supplies a complete lineup of Aluminum Camlock Quick-Disconnect Couplings (Types A through F, Dust Caps & Dust Plugs) manufactured for petrochemical, water treatment, fuel delivery, and oilfield mud transfer.',
+        features: [
+          'Full Range: Types A, B, C, D, E, F, DC & DP',
+          'Stainless Steel Cam Levers, Rings & Locking Pins',
+          'Available with NBR, EPDM, or Viton Seal Gaskets',
+          'Zero-Tool Quick Connect & Disconnect Operation',
+        ],
+        order: 7,
+        seoTitle: 'Aluminum Camlock Couplings Full Range | Saudi Arabia — Orient Energy',
+        metaDescription: 'Complete range of Aluminum Camlock Couplings Types A-F, DC & DP supplied by Orient Energy Trading Company in Saudi Arabia.',
+        focusKeyword: 'Aluminum Camlock Couplings Saudi Arabia',
+        secondaryKeywords: ['camlock couplings', 'quick disconnect hose fittings', 'Orient Energy fittings'],
+        imageAlt: 'Aluminum Camlock Couplings — Orient Energy Trading Company',
+        imageTitle: 'Aluminum Camlock Couplings',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/aluminum-camlock-couplings',
+      },
+      {
+        title: 'Industrial Butterfly Valve',
+        slug: 'butterfly-valve',
+        sku: 'OETC-FP-BFVALVE',
+        categoryName: 'Pipe Fittings and Flanges',
+        image: '/uploads/butterflyvalve.jpg',
+        images: ['/uploads/butterflyvalve.jpg'],
+        shortDescription: 'Wafer & lug type industrial butterfly valve with stainless steel disc and resilient EPDM/PTFE seat for flow isolation.',
+        fullDescription: 'High-performance Industrial Butterfly Valve engineered for bidirectional bubble-tight shut-off in water treatment, HVAC, oil & gas utility, and process piping systems. Features epoxy-coated ductile iron body and precision-machined CF8M stainless steel disc.',
+        features: [
+          'Ductile Iron Body with Fusion-Bonded Epoxy Coating',
+          'ASTM A351 CF8M (316SS) Corrosion-Resistant Disc',
+          'EPDM / PTFE Resilient Seat for Bubble-Tight Shut-Off',
+          'ISO 5211 Top Flange for Lever, Gear, or Actuator Mounting',
+        ],
+        order: 8,
+        seoTitle: 'Industrial Butterfly Valve | Wafer & Lug Valves Saudi Arabia — Orient Energy',
+        metaDescription: 'Order Industrial Butterfly Valves (SS316 Disc, EPDM/PTFE Seat) from Orient Energy Trading Company in Saudi Arabia for process & utility piping.',
+        focusKeyword: 'Industrial Butterfly Valve Saudi Arabia',
+        secondaryKeywords: ['wafer butterfly valve', 'SS316 disc butterfly valve', 'industrial valves Al Khobar'],
+        imageAlt: 'Industrial Butterfly Valve — Orient Energy Trading Company',
+        imageTitle: 'Industrial Butterfly Valve',
+        canonicalUrl: 'https://orientenergyco.com/featured-product/butterfly-valve',
+      },
+    ];
+
+    await FeaturedProduct.insertMany(defaults);
+    console.log(`[FEATURED PRODUCTS] ⭐ Auto-seeded ${defaults.length} default featured products.`);
+  } catch (error: any) {
+    console.error('[FEATURED PRODUCTS] ⚠️ Auto-seed note:', error.message);
+  }
+};
+
 // Start listening immediately
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
@@ -392,6 +604,7 @@ app.listen(PORT, () => {
     .then(async () => {
       await ensureAdminUser();
       await ensureDefaultCategoriesAndProducts();
+      await ensureDefaultFeaturedProducts();
     })
     .catch((err) => {
       console.error('MongoDB connection error:', err);

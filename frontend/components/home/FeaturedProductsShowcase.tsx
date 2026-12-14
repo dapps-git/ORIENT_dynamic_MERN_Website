@@ -4,14 +4,17 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-interface ShowcaseProduct {
+export interface ShowcaseProduct {
   id: string;
   title: string;
   slug: string;
   category: string;
   image: string;
+  imageAlt?: string;
   href: string;
 }
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://orient-dynamic-mern-website.onrender.com/api';
 
 const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
   {
@@ -20,7 +23,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'ringers-heavy-duty-impact-safety-gloves',
     category: 'PPE & Safety Equipment',
     image: '/products/ringers-impact-gloves.jpg',
-    href: '/products/ppe-safety-equipment',
+    href: '/featured-product/ringers-heavy-duty-impact-safety-gloves',
   },
   {
     id: 'prod-tyvek-coverall',
@@ -28,7 +31,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'dupont-tyvek-protective-chemical-coveralls',
     category: 'PPE & Safety Equipment',
     image: '/products/tyvek-protective-coverall.jpg',
-    href: '/products/ppe-safety-equipment',
+    href: '/featured-product/dupont-tyvek-protective-chemical-coveralls',
   },
   {
     id: 'camlock-type-e',
@@ -36,7 +39,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'aluminium-camlock-type-e',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/camlock-type-e.png',
-    href: '/products/pipe-fittings-and-flanges',
+    href: '/featured-product/aluminium-camlock-type-e',
   },
   {
     id: 'camlock-type-d',
@@ -44,7 +47,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'aluminium-camlock-type-d',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/camlock-type-d.png',
-    href: '/products/pipe-fittings-and-flanges',
+    href: '/featured-product/aluminium-camlock-type-d',
   },
   {
     id: 'camlock-type-b',
@@ -52,7 +55,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'aluminium-camlock-type-b',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/camlock-type-b.png',
-    href: '/products/pipe-fittings-and-flanges',
+    href: '/featured-product/aluminium-camlock-type-b',
   },
   {
     id: 'camlock-type-a',
@@ -60,7 +63,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'aluminium-camlock-type-a',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/camlock-type-a.png',
-    href: '/products/pipe-fittings-and-flanges',
+    href: '/featured-product/aluminium-camlock-type-a',
   },
   {
     id: 'prod-camlock',
@@ -68,7 +71,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'aluminum-camlock-couplings',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/aluminumcamlock.webp',
-    href: '/product/aluminum-camlock-couplings',
+    href: '/featured-product/aluminum-camlock-couplings',
   },
   {
     id: 'prod-butterfly',
@@ -76,7 +79,7 @@ const SHOWCASE_PRODUCTS: ShowcaseProduct[] = [
     slug: 'butterfly-valve',
     category: 'Pipe Fittings and Flanges',
     image: '/uploads/butterflyvalve.jpg',
-    href: '/product/butterfly-valve',
+    href: '/featured-product/butterfly-valve',
   },
 ];
 
@@ -88,11 +91,50 @@ const chunkArray = <T,>(arr: T[], size: number): T[][] => {
   return chunks;
 };
 
-export default function FeaturedProductsShowcase() {
-  const products = SHOWCASE_PRODUCTS;
+export default function FeaturedProductsShowcase({
+  initialProducts,
+}: {
+  initialProducts?: ShowcaseProduct[];
+}) {
+  const [products, setProducts] = useState<ShowcaseProduct[]>(
+    initialProducts && initialProducts.length > 0 ? initialProducts : SHOWCASE_PRODUCTS
+  );
   const [desktopSlide, setDesktopSlide] = useState(0);
   const [mobileSlide, setMobileSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadDynamicShowcase = async () => {
+      try {
+        const res = await fetch(`${API_URL}/featured-products`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (active && json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const mapped: ShowcaseProduct[] = json.data.map((p: any) => ({
+            id: p._id || p.id || p.slug,
+            title: p.title,
+            slug: p.slug,
+            category: p.categoryName || 'Industrial Equipment',
+            image: p.image || (Array.isArray(p.images) && p.images[0]) || '/categories/all-fittings.jpeg',
+            imageAlt: p.imageAlt || p.title,
+            href: `/featured-product/${p.slug}`,
+          }));
+          setProducts(mapped);
+          setDesktopSlide(0);
+          setMobileSlide(0);
+        }
+      } catch {
+        // Keep initial/fallback products if backend is unreachable
+      }
+    };
+    loadDynamicShowcase();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const desktopSlides = chunkArray(products, 4);
   const mobileSlides = chunkArray(products, 2);
@@ -361,7 +403,7 @@ export default function FeaturedProductsShowcase() {
                         <div className="product-box-img-wrap">
                           <Image
                             src={product.image}
-                            alt={product.title}
+                            alt={product.imageAlt || product.title}
                             width={240}
                             height={190}
                             style={{
@@ -441,7 +483,7 @@ export default function FeaturedProductsShowcase() {
                         <div className="product-box-img-wrap-mobile">
                           <Image
                             src={product.image}
-                            alt={product.title}
+                            alt={product.imageAlt || product.title}
                             width={160}
                             height={120}
                             style={{

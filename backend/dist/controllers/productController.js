@@ -5,7 +5,7 @@ const Product_1 = require("../models/Product");
 const Category_1 = require("../models/Category");
 const getProducts = async (req, res) => {
     try {
-        const { category, search, featured, inStock, limit, page } = req.query;
+        const { category, search, featured, showcase, inStock, limit, page } = req.query;
         const query = {};
         if (category) {
             if (category.toString().match(/^[0-9a-fA-F]{24}$/)) {
@@ -28,6 +28,9 @@ const getProducts = async (req, res) => {
         if (featured !== undefined) {
             query.isFeatured = featured === 'true';
         }
+        if (showcase !== undefined) {
+            query.isShowcaseProduct = showcase === 'true';
+        }
         if (inStock !== undefined) {
             query.inStock = inStock === 'true';
         }
@@ -35,9 +38,10 @@ const getProducts = async (req, res) => {
         const pageNum = page ? parseInt(page.toString(), 10) : 1;
         const skip = (pageNum - 1) * pageSize;
         const total = await Product_1.Product.countDocuments(query);
+        const sortOrder = showcase === 'true' ? { showcaseOrder: 1, createdAt: -1 } : { isFeatured: -1, createdAt: -1 };
         const products = await Product_1.Product.find(query)
             .populate('category', 'name slug')
-            .sort({ isFeatured: -1, createdAt: -1 })
+            .sort(sortOrder)
             .skip(skip)
             .limit(pageSize);
         res.json({
@@ -121,7 +125,9 @@ const createProduct = async (req, res) => {
             images: imageList,
             innerSections: req.body.innerSections || [],
             whatsappMessage: whatsappMessage || `Hello Orient Energy, I am interested in inquiring about ${title}.`,
-            isFeatured: Boolean(isFeatured),
+            isFeatured: Boolean(isFeatured) || Boolean(req.body.isShowcaseProduct),
+            isShowcaseProduct: Boolean(req.body.isShowcaseProduct),
+            showcaseOrder: Number(req.body.showcaseOrder) || 0,
             inStock: inStock !== undefined ? Boolean(inStock) : true,
             catalogueUrl: catalogueUrl || '',
             // SEO & Search Engine Optimization

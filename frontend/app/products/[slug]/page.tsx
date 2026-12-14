@@ -172,6 +172,8 @@ async function getDivisionAsync(slug: string): Promise<DivisionData | undefined>
               ? cat.applications
               : staticDiv?.applications,
           pills: cat.pills && cat.pills.length > 0 ? cat.pills : staticDiv?.pills,
+          seoTitle: cat.seoTitle || staticDiv?.seoTitle || '',
+          metaDescription: cat.metaDescription || staticDiv?.metaDescription || '',
           products: productsList,
         };
       }
@@ -208,8 +210,8 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${division.headline} — Orient Energy Trading Company`,
-    description: division.description[0],
+    title: division.seoTitle?.trim() || `${division.headline} — Orient Energy Trading Company`,
+    description: division.metaDescription?.trim() || division.description[0],
     keywords: [
       division.name,
       division.headline,

@@ -62,6 +62,8 @@ const ProductSchema = new mongoose_1.Schema({
     ],
     whatsappMessage: { type: String, default: '' },
     isFeatured: { type: Boolean, default: false },
+    isShowcaseProduct: { type: Boolean, default: false },
+    showcaseOrder: { type: Number, default: 0 },
     inStock: { type: Boolean, default: true },
     catalogueUrl: { type: String, default: '' },
     // SEO & Google Rich Results Optimization

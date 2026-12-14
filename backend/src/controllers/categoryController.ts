@@ -104,6 +104,8 @@ export const createCategory = async (req: Request, res: Response) => {
       pills,
       featured,
       order,
+      seoTitle,
+      metaDescription,
     } = req.body;
     const cleanSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     
@@ -128,7 +130,9 @@ export const createCategory = async (req: Request, res: Response) => {
       subcategories: subcategories || [],
       pills: pills || [],
       featured: Boolean(featured),
-      order: Number(order) || 0
+      order: Number(order) || 0,
+      seoTitle: seoTitle || '',
+      metaDescription: metaDescription || '',
     });
 
     await category.save();
