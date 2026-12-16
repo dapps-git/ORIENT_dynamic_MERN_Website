@@ -1109,6 +1109,7 @@ export default function AdminApp() {
   const [brandSearchTerm, setBrandSearchTerm] = useState<string>('');
   const [brandCategoryFilter, setBrandCategoryFilter] = useState<'all' | 'bearings' | 'filterings' | 'general'>('all');
   const [toastMessage, setToastMessage] = useState<string>('');
+  const [sessionExpiredModal, setSessionExpiredModal] = useState<boolean>(false);
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const [autoConvertWebp, setAutoConvertWebp] = useState<boolean>(true);
 
@@ -1754,6 +1755,23 @@ export default function AdminApp() {
         setCheckingAuth(false);
       });
   }, []);
+
+  // Show a top-level popup if any authenticated API call returns 401 (e.g. while a form is open)
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === 'undefined') return;
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+      const url = typeof args[0] === 'string' ? args[0] : args[0] instanceof Request ? args[0].url : '';
+      if (response.status === 401 && url.includes(API_BASE) && !url.includes('/admin/login')) {
+        setSessionExpiredModal(true);
+      }
+      return response;
+    };
+    return () => {
+      window.fetch = originalFetch;
+    };
+  }, [isAuthenticated]);
 
   // Fetch live data from backend when authenticated
   const loadAllData = async () => {
@@ -3466,6 +3484,105 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
     <div className="admin-wrapper">
       {/* Toast Notification */}
       {toastMessage && <div className="admin-toast">{toastMessage}</div>}
+
+      {/* Session Expired / Login Required Popup (always on top of open forms/modals) */}
+      {sessionExpiredModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(3px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+            zIndex: 250000,
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="session-expired-title"
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '14px',
+              width: '100%',
+              maxWidth: '420px',
+              padding: '26px',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.35)',
+              border: '1px solid #e2e8f0',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '10px',
+                  backgroundColor: '#fef2f2',
+                  color: '#dc2626',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1.2rem',
+                  fontWeight: 800,
+                  flexShrink: 0,
+                }}
+              >
+                !
+              </div>
+              <h3
+                id="session-expired-title"
+                style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700, color: '#0f172a' }}
+              >
+                Session Expired — Login Required
+              </h3>
+            </div>
+            <p style={{ margin: '0 0 20px', fontSize: '0.9rem', lineHeight: 1.6, color: '#475569' }}>
+              Your admin session has expired or is no longer valid. Please sign in again to save your changes.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setSessionExpiredModal(false)}
+                style={{
+                  padding: '9px 16px',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  color: '#334155',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Dismiss
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem('orient_admin_token');
+                  setSessionExpiredModal(false);
+                  setIsAuthenticated(false);
+                }}
+                style={{
+                  padding: '9px 18px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: '#0f172a',
+                  color: '#ffffff',
+                  fontSize: '0.86rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Go to Login
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Top Navbar */}
       <header className="admin-header">
@@ -7512,7 +7629,7 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
           border-radius: 8px;
           font-size: 0.88rem;
           font-weight: 500;
-          z-index: 9999;
+          z-index: 200000;
           box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
           animation: slideUp 0.25s ease;
         }

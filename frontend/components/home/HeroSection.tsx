@@ -18,7 +18,6 @@ const CLIENT_LOGOS = [
   { name: 'COSL', logo: '/clientslogo/COSL Blue and Red Wordmark Logo.png' },
   { name: 'Jana Marine', logo: '/clientslogo/Jana Marine Services Logo.png' },
   { name: 'KBR', logo: '/clientslogo/KBR Globe Swoosh Logo.png' },
-  { name: 'KCA Kuwait Chemical', logo: '/clientslogo/KCA Kuwait Chemical Company Logo.png' },
   { name: 'McDermott', logo: '/clientslogo/McDermott Blue and Lime Logo.png' },
   { name: 'Subsea 7', logo: '/clientslogo/Subsea 7 Logo on Transparent Background.png' },
 ];
