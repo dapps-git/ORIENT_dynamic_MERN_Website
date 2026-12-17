@@ -1756,13 +1756,24 @@ export default function AdminApp() {
       });
   }, []);
 
-  // Show a top-level popup if any authenticated API call returns 401 (e.g. while a form is open)
+  // Attach admin token to API requests and show a top-level popup if any returns 401
   useEffect(() => {
     if (!isAuthenticated || typeof window === 'undefined') return;
     const originalFetch = window.fetch.bind(window);
-    window.fetch = async (...args) => {
-      const response = await originalFetch(...args);
-      const url = typeof args[0] === 'string' ? args[0] : args[0] instanceof Request ? args[0].url : '';
+    window.fetch = async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : '';
+      let nextInit = init;
+      if (url.includes(API_BASE) && !url.includes('/admin/login')) {
+        const token = localStorage.getItem('orient_admin_token');
+        if (token) {
+          const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+          if (!headers.has('Authorization')) {
+            headers.set('Authorization', `Bearer ${token}`);
+          }
+          nextInit = { ...init, headers };
+        }
+      }
+      const response = await originalFetch(input, nextInit);
       if (response.status === 401 && url.includes(API_BASE) && !url.includes('/admin/login')) {
         setSessionExpiredModal(true);
       }
@@ -1775,8 +1786,11 @@ export default function AdminApp() {
 
   // Fetch live data from backend when authenticated
   const loadAllData = async () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('orient_admin_token') : null;
+    const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+
     // 1. Fetch Inquiries
-    fetch(`${API_BASE}/inquiries`)
+    fetch(`${API_BASE}/inquiries`, { headers: authHeaders })
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data && data.data.length > 0) {
@@ -2131,9 +2145,13 @@ const compressImageBeforeUpload = (file: File, maxWidth = 1400, quality = 0.85):
     setInquiries((prev) =>
       prev.map((inq) => (inq.id === id ? { ...inq, status: newStatus } : inq))
     );
+    const token = typeof window !== 'undefined' ? localStorage.getItem('orient_admin_token') : null;
     fetch(`${API_BASE}/inquiries/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({ status: newStatus }),
     }).catch(() => {});
     showToast(`Inquiry status updated to ${newStatus}`);
